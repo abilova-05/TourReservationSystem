@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\TourReservation.DataAcces\TourReservation.DataAccess.csproj" />
+  </ItemGroup>
+
 </Project>

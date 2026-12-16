@@ -5,6 +5,10 @@ VisualStudioVersion = 17.11.35312.102
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TourReservationSystem", "TourReservationSystem\TourReservationSystem.csproj", "{3C3A88A8-0C55-4CED-B304-34E6EFAD32CE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TourReservation.Business", "TourReservation.Business\TourReservation.Business.csproj", "{F6FB0C50-76C7-48A2-B97A-1CAA867877CD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TourReservation.DataAccess", "TourReservation.DataAcces\TourReservation.DataAccess.csproj", "{E6F4A6BA-2EBB-499F-A9F0-E55326F22BCC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +19,14 @@ Global
 		{3C3A88A8-0C55-4CED-B304-34E6EFAD32CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3C3A88A8-0C55-4CED-B304-34E6EFAD32CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3C3A88A8-0C55-4CED-B304-34E6EFAD32CE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F6FB0C50-76C7-48A2-B97A-1CAA867877CD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F6FB0C50-76C7-48A2-B97A-1CAA867877CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F6FB0C50-76C7-48A2-B97A-1CAA867877CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F6FB0C50-76C7-48A2-B97A-1CAA867877CD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E6F4A6BA-2EBB-499F-A9F0-E55326F22BCC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E6F4A6BA-2EBB-499F-A9F0-E55326F22BCC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E6F4A6BA-2EBB-499F-A9F0-E55326F22BCC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E6F4A6BA-2EBB-499F-A9F0-E55326F22BCC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
