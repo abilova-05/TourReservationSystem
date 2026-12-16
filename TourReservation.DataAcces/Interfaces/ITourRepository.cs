@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using TourReservation.DataAccess.Entities;
 
 namespace TourReservation.DataAccess.Interfaces
 {
-    internal interface ITourRepository
+    public interface ITourRepository
     {
+        List<Tour> GetAll();
+        Tour? GetById(int id);
+        void Add(Tour tour);
+        void Update(Tour tour);
+        void Delete(int id);
     }
 }
