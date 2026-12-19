@@ -1,12 +1,27 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using TourReservation.DataAccess.Entities;
 
 namespace TourReservation.Business.Interfaces
 {
-    internal interface IAuthService
+    public interface IAuthService
     {
+        void Register(
+            string fullName,
+            string email,
+            string password,
+            string confirmPassword);
+
+        User Login(string email, string password);
+
+        void ValidateFullName(string fullName);
+
+        void ValidateEmail(string email);
+
+        void ValidatePassword(string password);
+
+        void ValidateConfirmPassword(
+            string password,
+            string confirmPassword);
+        void ValidateLoginEmail(string email);
+        void ValidateLoginPassword(string password);
     }
 }

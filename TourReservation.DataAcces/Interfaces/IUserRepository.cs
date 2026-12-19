@@ -1,12 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using TourReservation.DataAccess.Entities;
 
 namespace TourReservation.DataAccess.Interfaces
 {
-    internal interface IUserRepository
+    public interface IUserRepository
     {
+        User? GetById(int id);
+
+        User? GetByEmail(string email);
+
+        void Add(User user);
+
+        bool ExistsByEmail(string email);
     }
 }
