@@ -39,6 +39,10 @@ namespace TourReservation.DataAccess.Context
                 .HasPrecision(18, 2);
 
             modelBuilder.Entity<Booking>()
+                .Property(b => b.TotalPrice)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Booking>()
                 .HasOne(b => b.Tour)
                 .WithMany(t => t.Bookings)
                 .HasForeignKey(b => b.TourId)
@@ -47,6 +51,11 @@ namespace TourReservation.DataAccess.Context
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
+
+            modelBuilder.Entity<User>()
+                .Property(u => u.FullName)
+                .HasMaxLength(100)
+                .IsRequired();
         }
     }
 }

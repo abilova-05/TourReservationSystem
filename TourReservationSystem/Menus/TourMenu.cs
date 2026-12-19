@@ -19,58 +19,91 @@ namespace TourReservationSystem.Menus
             {
                 ConsoleHelper.ShowHeader("TOUR MANAGEMENT");
 
-                Console.WriteLine("1. Create tour");
-                Console.WriteLine("2. Show all tours");
-                Console.WriteLine("3. Find tour by ID");
-                Console.WriteLine("4. Update tour");
-                Console.WriteLine("5. Delete tour");
-                Console.WriteLine("6. Search tours");
-                Console.WriteLine("7. Filter tours");
-                Console.WriteLine("8. Show available seats");
-                Console.WriteLine("9. Most booked tours");
-                Console.WriteLine("0. Back to main menu");
-
+                ConsoleHelper.ShowInfo("BOOKING & TOUR OPERATIONS");
                 Console.WriteLine();
 
-                int choice = InputHelper.ReadInt("Select an option: ");
+                ConsoleHelper.ShowMenuOption(1, "Create tour");
+                ConsoleHelper.ShowMenuOption(2, "Show all tours");
+                ConsoleHelper.ShowMenuOption(3, "Find tour by ID");
+                ConsoleHelper.ShowMenuOption(4, "Update tour");
+                ConsoleHelper.ShowMenuOption(5, "Delete tour");
+
+                Console.WriteLine();
+                ConsoleHelper.ShowDivider();
+                Console.WriteLine();
+
+                ConsoleHelper.ShowInfo("SEARCH & FILTER");
+
+                ConsoleHelper.ShowMenuOption(6, "Search tours");
+                ConsoleHelper.ShowMenuOption(7, "Filter tours");
+
+                Console.WriteLine();
+                ConsoleHelper.ShowDivider();
+                Console.WriteLine();
+
+                ConsoleHelper.ShowInfo("STATISTICS");
+
+                ConsoleHelper.ShowMenuOption(8, "Show available seats");
+                ConsoleHelper.ShowMenuOption(9, "Most booked tours");
+
+                Console.WriteLine();
+                ConsoleHelper.ShowDivider();
+
+                ConsoleHelper.ShowMenuOption(0, "Back to dashboard");
+
+                ConsoleHelper.ShowDivider();
+                ConsoleHelper.ShowInfo("[ESC] Cancel operation");
 
                 try
                 {
+                    int choice = InputHelper.ReadIntInRange(
+                        "  » Select an option: ", 0, 9);
+
                     switch (choice)
                     {
                         case 1:
                             CreateTour();
                             break;
+
                         case 2:
                             ShowAllTours();
                             break;
+
                         case 3:
                             FindTour();
                             break;
+
                         case 4:
                             UpdateTour();
                             break;
+
                         case 5:
                             DeleteTour();
                             break;
+
                         case 6:
                             SearchTours();
                             break;
+
                         case 7:
                             FilterTours();
                             break;
+
                         case 8:
                             ShowAvailableSeats();
                             break;
+
                         case 9:
                             ShowMostBookedTours();
                             break;
+
                         case 0:
                             return;
-                        default:
-                            ConsoleHelper.ShowError("Invalid option.");
-                            break;
                     }
+                }
+                catch (OperationCanceledException)
+                {
+                    continue;
                 }
                 catch (Exception ex)
                 {
@@ -85,42 +118,48 @@ namespace TourReservationSystem.Menus
         {
             ConsoleHelper.ShowHeader("CREATE TOUR");
 
+            ConsoleHelper.ShowInfo(
+                "Enter the details of your new tour.");
+
+            ConsoleHelper.ShowDivider();
+
             var tour = new Tour
             {
-                Name = InputHelper.ReadString("Tour name: "),
-                Destination = InputHelper.ReadString("Destination: "),
-                StartDate = InputHelper.ReadDate("Start date: "),
-                Price = InputHelper.ReadDecimal("Price: "),
-                Capacity = InputHelper.ReadInt("Capacity: ")
+                Name = ReadTourText(
+                    "  » Tour name: ", "Tour name"),
+
+                Destination = ReadTourText(
+                    "  » Destination: ", "Destination"),
+
+                StartDate = InputHelper.ReadFutureDate(
+                    "  » Start date (dd.MM.yyyy): "),
+
+                Price = ReadPrice(
+                    "  » Price (AZN): "),
+
+                Capacity = InputHelper.ReadPositiveInt(
+                    "  » Capacity: ")
             };
 
             _tourService.Create(tour);
 
-            ConsoleHelper.ShowSuccess("Tour created successfully!");
+            ConsoleHelper.ShowDivider();
+            ConsoleHelper.ShowSuccess(
+                "Tour created successfully!");
         }
 
         private void ShowAllTours()
         {
             ConsoleHelper.ShowHeader("ALL TOURS");
 
-            var tours = _tourService.GetAll();
-
-            PrintTours(tours);
+            PrintTours(_tourService.GetAll());
         }
 
         private void FindTour()
         {
             ConsoleHelper.ShowHeader("FIND TOUR");
 
-            int id = InputHelper.ReadInt("Tour ID: ");
-
-            var tour = _tourService.GetById(id);
-
-            if (tour == null)
-            {
-                ConsoleHelper.ShowError("Tour not found.");
-                return;
-            }
+            var tour = ReadExistingTour();
 
             PrintTour(tour);
         }
@@ -129,59 +168,80 @@ namespace TourReservationSystem.Menus
         {
             ConsoleHelper.ShowHeader("UPDATE TOUR");
 
-            int id = InputHelper.ReadInt("Tour ID: ");
+            var existingTour = ReadExistingTour();
 
-            var existingTour = _tourService.GetById(id);
-
-            if (existingTour == null)
-            {
-                ConsoleHelper.ShowError("Tour not found.");
-                return;
-            }
+            ConsoleHelper.ShowInfo("CURRENT TOUR DETAILS");
 
             PrintTour(existingTour);
 
+            int bookedSeats = existingTour.Capacity
+                - _tourService.GetAvailableSeats(existingTour.Id);
+
+            ConsoleHelper.ShowInfo("ENTER NEW DETAILS");
+
             var tour = new Tour
             {
-                Id = id,
-                Name = InputHelper.ReadString("New name: "),
-                Destination = InputHelper.ReadString("New destination: "),
-                StartDate = InputHelper.ReadDate("New start date: "),
-                Price = InputHelper.ReadDecimal("New price: "),
-                Capacity = InputHelper.ReadInt("New capacity: ")
+                Id = existingTour.Id,
+
+                Name = ReadTourText(
+                    "  » New name: ", "Tour name"),
+
+                Destination = ReadTourText(
+                    "  » New destination: ", "Destination"),
+
+                StartDate = InputHelper.ReadFutureDate(
+                    "  » New start date (dd.MM.yyyy): "),
+
+                Price = ReadPrice(
+                    "  » New price (AZN): "),
+
+                Capacity = ReadCapacity(bookedSeats)
             };
 
             _tourService.Update(tour);
 
-            ConsoleHelper.ShowSuccess("Tour updated successfully!");
+            ConsoleHelper.ShowDivider();
+
+            ConsoleHelper.ShowSuccess(
+                "Tour updated successfully!");
         }
 
         private void DeleteTour()
         {
             ConsoleHelper.ShowHeader("DELETE TOUR");
 
-            int id = InputHelper.ReadInt("Tour ID: ");
+            var tour = ReadExistingTour();
 
-            string confirmation = InputHelper.ReadString(
-                "Are you sure? (y/n): ");
+            PrintTour(tour);
 
-            if (!confirmation.Equals(
-                "y", StringComparison.OrdinalIgnoreCase))
+            ConsoleHelper.ShowWarning(
+                "This action cannot be undone.");
+
+            bool confirmed = InputHelper.ReadConfirmation(
+                "  » Are you sure? (y/n): ");
+
+            if (!confirmed)
             {
-                ConsoleHelper.ShowWarning("Operation cancelled.");
+                ConsoleHelper.ShowWarning(
+                    "Operation cancelled.");
                 return;
             }
 
-            _tourService.Delete(id);
+            _tourService.Delete(tour.Id);
 
-            ConsoleHelper.ShowSuccess("Tour deleted successfully!");
+            ConsoleHelper.ShowSuccess(
+                "Tour deleted successfully!");
         }
 
         private void SearchTours()
         {
             ConsoleHelper.ShowHeader("SEARCH TOURS");
 
-            string keyword = InputHelper.ReadString("Keyword: ");
+            ConsoleHelper.ShowInfo(
+                "Search by tour name or destination.");
+
+            string keyword = InputHelper.ReadString(
+                "  » Keyword: ");
 
             var tours = _tourService.SearchTours(keyword);
 
@@ -192,30 +252,67 @@ namespace TourReservationSystem.Menus
         {
             ConsoleHelper.ShowHeader("FILTER TOURS");
 
-            Console.WriteLine(
+            ConsoleHelper.ShowInfo(
                 "Leave a field empty to skip that filter.");
 
-            string destination = InputHelper.ReadString(
-                "Destination: ");
+            ConsoleHelper.ShowDivider();
 
-            decimal? minPrice = InputHelper.ReadOptionalDecimal(
-                "Minimum price: ");
+            string? destination = InputHelper.ReadOptionalString(
+                "  » Destination: ");
 
-            decimal? maxPrice = InputHelper.ReadOptionalDecimal(
-                "Maximum price: ");
+            decimal? minPrice =
+                InputHelper.ReadOptionalNonNegativeDecimal(
+                    "  » Minimum price: ");
+
+            decimal? maxPrice;
+
+            while (true)
+            {
+                maxPrice =
+                    InputHelper.ReadOptionalNonNegativeDecimal(
+                        "  » Maximum price: ");
+
+                if (minPrice.HasValue &&
+                    maxPrice.HasValue &&
+                    maxPrice.Value < minPrice.Value)
+                {
+                    ConsoleHelper.ShowError(
+                        "Maximum price cannot be less than minimum price.");
+                    continue;
+                }
+
+                break;
+            }
 
             DateTime? startDate = InputHelper.ReadOptionalDate(
-                "From date: ");
+                "  » From date (dd.MM.yyyy): ");
 
-            DateTime? endDate = InputHelper.ReadOptionalDate(
-                "To date: ");
+            DateTime? endDate;
+
+            while (true)
+            {
+                endDate = InputHelper.ReadOptionalDate(
+                    "  » To date (dd.MM.yyyy): ");
+
+                if (startDate.HasValue &&
+                    endDate.HasValue &&
+                    endDate.Value < startDate.Value)
+                {
+                    ConsoleHelper.ShowError(
+                        "End date cannot be earlier than start date.");
+                    continue;
+                }
+
+                break;
+            }
+
+            ConsoleHelper.ShowDivider();
+            ConsoleHelper.ShowInfo("SORT BY PRICE");
 
             bool ascending = InputHelper.ReadSortDirection();
 
             var tours = _tourService.FilterTours(
-                string.IsNullOrWhiteSpace(destination)
-                    ? null
-                    : destination,
+                destination,
                 minPrice,
                 maxPrice,
                 startDate,
@@ -229,22 +326,36 @@ namespace TourReservationSystem.Menus
         {
             ConsoleHelper.ShowHeader("AVAILABLE SEATS");
 
-            int id = InputHelper.ReadInt("Tour ID: ");
+            var tour = ReadExistingTour();
 
-            int availableSeats = _tourService.GetAvailableSeats(id);
+            int availableSeats =
+                _tourService.GetAvailableSeats(tour.Id);
 
-            ConsoleHelper.ShowSuccess(
-                $"Available seats: {availableSeats}");
+            ConsoleHelper.ShowDivider();
+
+            Console.WriteLine($"  Tour: {tour.Name}");
+
+            if (availableSeats == 0)
+            {
+                ConsoleHelper.ShowWarning(
+                    "SOLD OUT — No available seats.");
+            }
+            else
+            {
+                ConsoleHelper.ShowSuccess(
+                    $"Available seats: {availableSeats}");
+            }
         }
 
         private void ShowMostBookedTours()
         {
             ConsoleHelper.ShowHeader("MOST BOOKED TOURS");
 
-            int topCount = InputHelper.ReadInt(
-                "Number of tours: ");
+            int topCount = InputHelper.ReadPositiveInt(
+                "  » Number of tours: ");
 
-            var tours = _tourService.GetMostBookedTours(topCount);
+            var tours =
+                _tourService.GetMostBookedTours(topCount);
 
             if (tours.Count == 0)
             {
@@ -252,15 +363,98 @@ namespace TourReservationSystem.Menus
                 return;
             }
 
+            Console.ForegroundColor = ConsoleColor.Cyan;
+
+            Console.WriteLine(
+                $"  {"RANK",-8} {"TOUR NAME",-30} {"BOOKED SEATS",12}");
+
+            Console.ResetColor();
+
+            Console.WriteLine(new string('─', 54));
+
             int rank = 1;
 
             foreach (var tour in tours)
             {
+                Console.ForegroundColor = rank == 1
+                    ? ConsoleColor.Yellow
+                    : ConsoleColor.Cyan;
+
+                Console.Write($"  #{rank,-7} ");
+
+                Console.ResetColor();
+
+                Console.Write(
+                    $"{FitText(tour.TourName, 30),-30} ");
+
+                Console.ForegroundColor = ConsoleColor.Green;
+
                 Console.WriteLine(
-                    $"{rank}. {tour.TourName} | " +
-                    $"Booked seats: {tour.BookedSeats}");
+                    $"{tour.BookedSeats,12}");
+
+                Console.ResetColor();
 
                 rank++;
+            }
+
+            Console.WriteLine(new string('─', 54));
+        }
+
+        private Tour ReadExistingTour()
+        {
+            if (_tourService.GetAll().Count == 0)
+                throw new Exception("No tours found.");
+
+            while (true)
+            {
+                int id = InputHelper.ReadPositiveInt(
+                    "  » Tour ID: ");
+
+                var tour = _tourService.GetById(id);
+
+                if (tour != null)
+                    return tour;
+
+                ConsoleHelper.ShowError("Tour not found.");
+            }
+        }
+
+        private decimal ReadPrice(string message)
+        {
+            while (true)
+            {
+                decimal price =
+                    InputHelper.ReadPositiveDecimal(message);
+
+                if (price > 9999999999999999.99m)
+                {
+                    ConsoleHelper.ShowError("Price is too large.");
+                    continue;
+                }
+
+                if (decimal.Round(price, 2) != price)
+                {
+                    ConsoleHelper.ShowError(
+                        "Price cannot have more than two decimal places.");
+                    continue;
+                }
+
+                return price;
+            }
+        }
+
+        private int ReadCapacity(int bookedSeats)
+        {
+            while (true)
+            {
+                int capacity = InputHelper.ReadPositiveInt(
+                    "  » New capacity: ");
+
+                if (capacity >= bookedSeats)
+                    return capacity;
+
+                ConsoleHelper.ShowError(
+                    $"Capacity cannot be less than {bookedSeats} booked seats.");
             }
         }
 
@@ -272,25 +466,113 @@ namespace TourReservationSystem.Menus
                 return;
             }
 
+            ConsoleHelper.ShowInfo(
+                $"Total tours: {tours.Count}");
+
+            Console.WriteLine();
+
+            Console.ForegroundColor = ConsoleColor.Cyan;
+
+            Console.WriteLine(
+                $"  {"ID",-5} " +
+                $"{"TOUR NAME",-22} " +
+                $"{"DESTINATION",-18} " +
+                $"{"START DATE",-12} " +
+                $"{"PRICE (AZN)",14} " +
+                $"{"CAPACITY",8}");
+
+            Console.ResetColor();
+
+            Console.WriteLine(new string('─', 86));
+
             foreach (var tour in tours)
             {
-                PrintTour(tour);
+                Console.ForegroundColor = ConsoleColor.Cyan;
+
+                Console.Write($"  {tour.Id,-5} ");
+
+                Console.ResetColor();
+
+                Console.Write(
+                    $"{FitText(tour.Name, 22),-22} " +
+                    $"{FitText(tour.Destination, 18),-18} " +
+                    $"{tour.StartDate:dd.MM.yyyy}   ");
+
+                Console.ForegroundColor = ConsoleColor.Green;
+
+                Console.Write($"{tour.Price,14:F2} ");
+
+                Console.ResetColor();
+
+                Console.WriteLine($"{tour.Capacity,8}");
             }
+
+            Console.WriteLine(new string('─', 86));
         }
 
         private void PrintTour(Tour tour)
         {
+            ConsoleHelper.ShowDivider();
+
             Console.ForegroundColor = ConsoleColor.Cyan;
 
-            Console.WriteLine($"Tour #{tour.Id} - {tour.Name}");
+            Console.WriteLine(
+                $"  TOUR #{tour.Id} — {tour.Name}");
 
             Console.ResetColor();
 
-            Console.WriteLine($"Destination: {tour.Destination}");
-            Console.WriteLine($"Start date: {tour.StartDate:dd.MM.yyyy}");
-            Console.WriteLine($"Price: {tour.Price:F2} AZN");
-            Console.WriteLine($"Capacity: {tour.Capacity}");
-            Console.WriteLine("----------------------------------------");
+            ConsoleHelper.ShowDivider();
+
+            Console.WriteLine(
+                $"  {"Destination:",-16} {tour.Destination}");
+
+            Console.WriteLine(
+                $"  {"Start date:",-16} {tour.StartDate:dd.MM.yyyy}");
+
+            Console.Write(
+                $"  {"Price:",-16} ");
+
+            Console.ForegroundColor = ConsoleColor.Green;
+
+            Console.WriteLine($"{tour.Price:F2} AZN");
+
+            Console.ResetColor();
+
+            Console.WriteLine(
+                $"  {"Capacity:",-16} {tour.Capacity} seats");
+
+            Console.WriteLine(
+                $"  {"Available:",-16} " +
+                $"{_tourService.GetAvailableSeats(tour.Id)} seats");
+
+            ConsoleHelper.ShowDivider();
+        }
+
+        private static string FitText(string text, int maxLength)
+        {
+            if (string.IsNullOrEmpty(text))
+                return string.Empty;
+
+            if (text.Length <= maxLength)
+                return text;
+
+            return text.Substring(0, maxLength - 3) + "...";
+        }
+        private string ReadTourText(string message, string fieldName)
+        {
+            return InputHelper.ReadValidatedString(message, value =>
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                    throw new Exception($"{fieldName} is required.");
+
+                if (value.Trim().Length > 100)
+                    throw new Exception(
+                        $"{fieldName} cannot exceed 100 characters.");
+
+                if (!value.Any(char.IsLetter))
+                    throw new Exception(
+                        $"{fieldName} must contain letters.");
+            });
         }
     }
 }
